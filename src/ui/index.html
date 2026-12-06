@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jpilot-mac-sync Settings</title>
+<style>
+  :root {
+    --bg: #f5f5f7; --panel: #ffffff; --text: #1d1d1f; --muted: #6e6e73; --line: #d9d9de;
+    --accent: #2f6fdb; --accent-text: #ffffff; --ok: #1f8a4c; --warn: #b26a00; --bad: #c4314b;
+    --chip: #ececf0; --input: #ffffff; --shadow: 0 1px 2px rgba(0,0,0,.06), 0 1px 8px rgba(0,0,0,.04);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161618; --panel: #222225; --text: #f2f2f4; --muted: #a1a1a8; --line: #3a3a3f;
+      --accent: #5b8ff0; --accent-text: #0e0e10; --ok: #4cc27f; --warn: #e3a33b; --bad: #f0687f;
+      --chip: #2e2e33; --input: #1a1a1c; --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; }
+  header { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .bar { max-width: 920px; margin: 0 auto; padding: 14px 16px 0; }
+  h1 { font-size: 17px; margin: 0 0 10px; display: flex; align-items: center; gap: 10px; }
+  nav { display: flex; gap: 4px; overflow-x: auto; }
+  nav button { background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); padding: 8px 12px; font: inherit; cursor: pointer; white-space: nowrap; }
+  nav button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+  main { max-width: 920px; margin: 0 auto; padding: 16px 16px 120px; }
+  section[hidden] { display: none; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); padding: 16px; margin-bottom: 14px; }
+  .panel h2 { font-size: 15px; margin: 0 0 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+  .stat { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .stat .k { color: var(--muted); font-size: 12px; }
+  .stat .v { font-size: 15px; font-weight: 600; margin-top: 2px; word-break: break-word; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .spacer { flex: 1; }
+  button.btn { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 7px; padding: 6px 12px; cursor: pointer; }
+  button.btn:hover { border-color: var(--muted); }
+  button.btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+  button.btn.danger { color: var(--bad); }
+  button.btn:disabled { opacity: .5; cursor: default; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: var(--chip); color: var(--muted); vertical-align: middle; }
+  .badge.ok { color: var(--ok); } .badge.warn { color: var(--warn); } .badge.bad { color: var(--bad); }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+  .msg { padding: 10px 12px; border-radius: 8px; margin: 10px 0 0; border: 1px solid var(--line); }
+  .msg.bad { border-color: var(--bad); color: var(--bad); }
+  .msg.warn { border-color: var(--warn); color: var(--warn); }
+  .msg.ok { border-color: var(--ok); color: var(--ok); }
+  .target { border: 1px solid var(--line); border-radius: 10px; margin-bottom: 10px; background: var(--panel); box-shadow: var(--shadow); }
+  .target > .head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer; }
+  .target > .head .title { font-weight: 600; }
+  .target > .body { border-top: 1px solid var(--line); padding: 14px; }
+  .target.off > .head .title { color: var(--muted); }
+  .fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px 16px; }
+  label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+  label.f > span.help { font-size: 11px; }
+  label.c { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; }
+  label.c input { margin-top: 3px; }
+  input[type=text], input[type=number], input[type=password], select {
+    font: inherit; color: var(--text); background: var(--input); border: 1px solid var(--line); border-radius: 7px; padding: 6px 8px; width: 100%;
+  }
+  input:focus, select:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .switch { position: relative; width: 34px; height: 20px; flex: none; }
+  .switch input { opacity: 0; width: 100%; height: 100%; margin: 0; position: absolute; cursor: pointer; z-index: 1; }
+  .switch span { position: absolute; inset: 0; background: var(--line); border-radius: 99px; transition: .15s; }
+  .switch span::after { content: ""; position: absolute; width: 16px; height: 16px; left: 2px; top: 2px; background: #fff; border-radius: 50%; transition: .15s; }
+  .switch input:checked + span { background: var(--ok); }
+  .switch input:checked + span::after { transform: translateX(14px); }
+  .savebar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--panel); border-top: 1px solid var(--line); padding: 12px 16px; z-index: 3; }
+  .savebar .inner { max-width: 920px; margin: 0 auto; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { font-size: 12px; color: var(--muted); font-weight: 500; }
+  td.r, th.r { text-align: right; }
+  #new-kind { width: auto; }
+  .cal { border-top: 1px solid var(--line); }
+  .cal:first-of-type { border-top: 0; }
+  .cal > .line { display: flex; align-items: center; gap: 12px; padding: 9px 2px; }
+  .cal > .line input { width: 16px; height: 16px; margin: 0; flex: none; }
+  .cal .name { font-weight: 500; }
+  .cal.off .name { color: var(--muted); }
+  .cal .opts { padding: 4px 2px 14px 58px; }
+  .cal .confirm { margin: 0 2px 12px 58px; }
+  .calhead { display: flex; gap: 12px; padding: 0 2px 6px; font-size: 11px; color: var(--muted); }
+  .linkbtn { background: none; border: 0; color: var(--accent); font: inherit; font-size: 12px; cursor: pointer; padding: 2px 4px; }
+  .log { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; max-height: 320px; overflow: auto; background: var(--input); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; white-space: pre-wrap; word-break: break-word; }
+  .log .warn { color: var(--warn); } .log .error { color: var(--bad); } .log .debug { color: var(--muted); }
+  .log.tall { max-height: 560px; min-height: 200px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); display: inline-block; }
+  .dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.bad { background: var(--bad); }
+  @media (max-width: 520px) { .fields { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1><span class="dot" id="hdot"></span> jpilot-mac-sync <span class="badge" id="hstate">connecting…</span></h1>
+    <nav role="tablist">
+      <button role="tab" data-tab="status" aria-selected="true">Status</button>
+      <button role="tab" data-tab="targets">Sync targets</button>
+      <button role="tab" data-tab="general">General</button>
+      <button role="tab" data-tab="debug">Debug</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div id="fatal"></div>
+  <div id="off-banner"></div>
+  <div id="dry-banner"></div>
+
+  <section id="tab-status">
+    <div id="update-box"></div>
+    <div class="panel">
+      <div class="row" style="margin-bottom:12px">
+        <h2 style="margin:0">Daemon</h2><div class="spacer"></div>
+        <button class="btn" id="b-restage">Re-read Mac now</button>
+        <button class="btn" id="b-pause">Pause</button>
+        <button class="btn" id="b-off">Turn off</button>
+      </div>
+      <div class="grid" id="stats"></div>
+      <div id="status-msg"></div>
+    </div>
+    <div class="panel">
+      <h2>Recent activity</h2>
+      <div class="log" id="log"><span class="muted">Nothing yet.</span></div>
+    </div>
+    <div class="panel row" id="version-box"></div>
+  </section>
+
+  <section id="tab-targets" hidden>
+    <div id="target-warnings"></div>
+    <div class="panel" id="calendars"></div>
+    <div class="row" style="margin:20px 0 12px">
+      <h2 style="font-size:15px;margin:0">Contacts and to-dos</h2>
+      <div class="spacer"></div>
+      <select id="new-kind" aria-label="Kind of target to add">
+        <option value="contacts">Contacts</option>
+        <option value="reminders">Reminders list</option>
+      </select>
+      <button class="btn" id="b-add">Add</button>
+    </div>
+    <div id="targets"></div>
+  </section>
+
+  <section id="tab-general" hidden>
+    <div class="panel">
+      <h2>Sync and timing</h2>
+      <p class="muted small" style="margin-top:-6px">Leave a field empty to use the default shown in it.</p>
+      <div class="fields" id="general"></div>
+    </div>
+    <div class="panel">
+      <h2>Config file</h2>
+      <p class="muted small" style="margin-top:-6px">The raw <code>config.json</code>. Saving checks it first; a file that wouldn't load is refused and nothing changes.</p>
+      <textarea id="raw" spellcheck="false" style="width:100%;min-height:260px;font:12px/1.5 ui-monospace,Menlo,monospace;box-sizing:border-box"></textarea>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap">
+        <button class="btn primary" id="raw-save">Save file</button>
+        <button class="btn" id="raw-revert">Reload from disk</button>
+        <span id="raw-msg"></span>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="tab-debug" hidden>
+    <div class="panel">
+      <label class="row" style="gap:12px;cursor:pointer">
+        <span class="switch"><input type="checkbox" id="dry-switch" aria-label="Dry run"><span></span></span>
+        <span><strong>Dry run</strong> <span class="muted">(the same as <code>--dry-run</code>)</span></span>
+      </label>
+      <p class="small muted" style="margin:10px 0 0">While this is on, every Sync with Mac reads J-Pilot and the Mac and writes the plan to the log ("would create…", "would delete…"), but changes nothing: not J-Pilot, not the Mac, and not jpilot-mac-sync's memory of what was synced. It stays on across syncs and restarts until you switch it off.</p>
+      <div id="debug-msg"></div>
+    </div>
+    <div class="panel">
+      <div class="row" style="margin-bottom:12px">
+        <h2 style="margin:0">Event log</h2>
+        <span class="muted small" id="event-count"></span>
+        <div class="spacer"></div>
+        <select id="event-level" aria-label="Show" style="width:auto">
+          <option value="debug">Everything</option>
+          <option value="info">Info and up</option>
+          <option value="warn">Warnings and errors</option>
+          <option value="error">Errors only</option>
+        </select>
+        <button class="btn" id="b-export">Download log</button>
+        <button class="btn" id="b-clear">Clear</button>
+      </div>
+      <div class="log tall" id="events"><span class="muted">Loading…</span></div>
+      <p class="small muted" style="margin:10px 0 0">Every message the daemon logs, including errors, is kept here (about the last 2–4 MB, even after a restart). The download has all of it plus a header with versions, the sync targets and the daemon's state. Lines can contain item titles and contact names, so look before you share it.</p>
+    </div>
+  </section>
+</main>
+
+<div class="savebar" id="savebar" hidden>
+  <div class="inner">
+    <strong>Unsaved changes</strong>
+    <span class="muted small" id="save-note"></span>
+    <div class="spacer"></div>
+    <button class="btn" id="b-discard">Discard</button>
+    <button class="btn primary" id="b-save">Save</button>
+  </div>
+  <div class="inner" id="save-msg"></div>
+</div>
+
+<script>
+'use strict';
+const $ = (s, el = document) => el.querySelector(s);
+const h = (tag, attrs = {}, ...kids) => {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'class') el.className = v;
+    else if (v === true) el.setAttribute(k, '');
+    else el.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : String(kid));
+  return el;
+};
+const msg = (kind, ...content) => h('div', { class: `msg ${kind}` }, ...content);
+const when = (d) => (d ? new Date(d).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '—');
+
+async function api(method, url, body, headers = {}) {
+  const opts = { method, credentials: 'same-origin', headers: { ...headers } };
+  if (method !== 'GET') opts.headers['X-JPilot-Mac-Sync'] = '1';
+  if (body instanceof Blob) opts.body = body;
+  else if (body !== undefined) { opts.body = JSON.stringify(body); opts.headers['Content-Type'] = 'application/json'; }
+  let res;
+  try { res = await fetch(url, opts); } catch { throw new Error('Can\'t reach the jpilot-mac-sync daemon. Is "jpilot-mac-sync watch" still running?'); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+
+// ---------- tabs ----------
+const tabs = [...document.querySelectorAll('nav button')];
+function showTab(name) {
+  for (const b of tabs) b.setAttribute('aria-selected', String(b.dataset.tab === name));
+  for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== `tab-${name}`;
+  history.replaceState(null, '', `#${name}`);
+  try { localStorage.setItem('jpilot-mac-sync-tab', name); } catch {}
+  if (name === 'debug') loadDebug();
+}
+tabs.forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
+// ---------- status ----------
+let lastStatus = null;
+// ---------- updates ----------
+// The version line on Status always shows; the panel at the top only when GitHub has more.
+let updating = false;
+let updateConfirm = false;
+function renderUpdate(u) {
+  const when2 = (d) => new Date(d).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+  const line = !u ? 'Version unknown'
+    : !u.supported ? u.reason
+    : u.error ? `Version ${u.current ?? '?'} · couldn't check: ${u.error}`
+    : `Version ${u.current}${u.dirty ? ' (with local edits)' : ''} · ${!u.checkedAt ? 'not checked yet' : u.behind ? `update available, checked ${when2(u.checkedAt)}` : `up to date, checked ${when2(u.checkedAt)}`}`;
+  const check = h('button', { class: 'btn', disabled: u?.supported === false, onclick: checkUpdateNow }, 'Check for updates');
+  $('#version-box').replaceChildren(h('div', { class: 'small muted' }, h('strong', {}, 'jpilot-mac-sync '), line), h('div', { class: 'spacer' }), check);
+
+  const box = $('#update-box');
+  if (updating || !u?.supported || u.error || !u.behind) return box.replaceChildren();
+  const confirmRow = updateConfirm
+    ? msg('warn', h('div', {}, 'Install it now? jpilot-mac-sync waits for any sync or Mac read in progress, installs, then restarts.'),
+        h('div', { class: 'row', style: 'margin-top:8px' },
+          h('button', { class: 'btn primary', onclick: installUpdate }, 'Install and restart'),
+          h('button', { class: 'btn', onclick: () => { updateConfirm = false; renderUpdate(u); } }, 'Cancel')))
+    : null;
+  box.replaceChildren(h('div', { class: 'panel' },
+    h('div', { class: 'row' },
+      h('h2', { style: 'margin:0' }, `Update available (${u.behind} new ${u.behind === 1 ? 'change' : 'changes'})`), h('div', { class: 'spacer' }),
+      h('button', { class: 'btn primary', id: 'b-update', disabled: !u.canApply || updateConfirm, onclick: () => { updateConfirm = true; renderUpdate(u); } }, 'Update now')),
+    h('p', { class: 'muted small' }, `You have ${u.current}; GitHub has ${u.latest}.`),
+    u.reason ? msg('warn', u.reason) : null,
+    h('ul', { class: 'small' }, u.commits.map((c) => h('li', {}, c.subject))),
+    confirmRow,
+    h('div', { id: 'update-msg' })));
+}
+async function checkUpdateNow(e) {
+  const btn = e.target;
+  btn.disabled = true;
+  btn.textContent = 'Checking…';
+  try {
+    const u = await api('POST', '/api/update/check');
+    if (u.error) flash(`Couldn't check for updates: ${u.error}`, 'bad');
+    else if (!u.behind) flash(`jpilot-mac-sync is up to date (${u.current}).`);
+    else flash(`An update is available: ${u.behind} new ${u.behind === 1 ? 'change' : 'changes'}. See the top of this tab.`);
+    renderUpdate(u);
+  } catch (err) {
+    flash(err.message, 'bad');
+    btn.disabled = false;
+    btn.textContent = 'Check for updates';
+  }
+}
+async function installUpdate(e) {
+  e.target.disabled = true;
+  e.target.textContent = 'Updating…';
+  try {
+    const r = await api('POST', '/api/update/apply');
+    updateConfirm = false;
+    if (!r.restarting) return $('#update-box').replaceChildren(msg('warn', `Updated to ${r.to}. jpilot-mac-sync wasn't started by the login agent, so restart it yourself to run the new version.`));
+    updating = true;
+    $('#update-box').replaceChildren(msg('ok', `Updated to ${r.to}. Restarting…`));
+    // The daemon takes a little while to come back; reload the page once it answers.
+    const poll = setInterval(async () => {
+      try { const s = await api('GET', '/api/status'); if (s.startedAt) { clearInterval(poll); location.reload(); } } catch {}
+    }, 3000);
+  } catch (err) {
+    $('#update-msg').replaceChildren(msg('bad', err.message));
+    e.target.disabled = false;
+    e.target.textContent = 'Install and restart';
+  }
+}
+
+async function loadStatus() {
+  try {
+    const s = await api('GET', '/api/status');
+    lastStatus = s;
+    $('#fatal').replaceChildren();
+    const busy = s.watchdog?.busy;
+    const state = s.off ? ['warn', 'Off'] : s.paused ? ['warn', 'Paused'] : busy ? ['ok', busy.kind === 'hotsync' ? 'Syncing with J-Pilot' : 'Reading the Mac'] : ['ok', 'Waiting for J-Pilot'];
+    $('#hdot').className = `dot ${state[0]}`;
+    $('#hstate').className = `badge ${state[0]}`;
+    $('#hstate').textContent = state[1];
+    $('#b-pause').textContent = s.paused ? 'Resume' : 'Pause';
+    $('#b-pause').hidden = !!s.off; // while off, the one button is Turn on
+    $('#b-off').textContent = s.off ? 'Turn on' : 'Turn off';
+    $('#b-restage').disabled = !!s.off;
+    const lr = s.lastRestage;
+    const stat = (k, v, sub) => h('div', { class: 'stat' }, h('div', { class: 'k' }, k), h('div', { class: 'v' }, v), sub ? h('div', { class: 'small muted' }, sub) : null);
+    const accessStat = (a) => {
+      if (a.error) return stat('Mac access', 'Could not check', a.error);
+      const ok = a.events === 'fullAccess' && a.reminders === 'fullAccess' && a.contacts === 'authorized';
+      return stat('Mac access', ok ? 'Calendar, Reminders, Contacts' : 'Needs permission', ok ? 'Allowed for the program that runs jpilot-mac-sync' : `Calendar ${a.events}, Reminders ${a.reminders}, Contacts ${a.contacts}. Run "jpilot-mac-sync permissions" in a terminal.`);
+    };
+    $('#stats').replaceChildren(
+      stat('Mac changes waiting', String(s.pendingMacChanges), 'Go to J-Pilot at the next Sync with Mac, then to the Clie at the next HotSync'),
+      stat('Last J-Pilot sync', s.jpilot?.last ? when(s.jpilot.last.at) : 'None since start', s.jpilot?.last?.summary),
+      stat('Last Mac read', lr ? when(lr.at) : 'Not yet', lr ? (lr.ok ? `OK (${lr.why})` : `Failed: ${lr.error}`) : null),
+      stat('Active targets', String(s.targets.length), s.targets.join(', ') || 'None'),
+      stat('Running since', when(s.startedAt), `pid ${s.pid}`),
+      ...(s.access ? [accessStat(s.access)] : []),
+    );
+    renderUpdate(s.update);
+    $('#off-banner').replaceChildren(s.off ? h('div', { class: 'msg warn' }, 'jpilot-mac-sync is OFF. The Clie is released and nothing syncs. This lasts until you turn it on here, or until the daemon restarts (a reboot does that).') : '');
+    $('#dry-banner').replaceChildren(s.dryRun ? h('div', { class: 'msg warn' }, 'Dry run is ON: syncs log what they would change and write nothing. ', h('button', { class: 'linkbtn', onclick: () => showTab('debug') }, 'Debug tab')) : '');
+    if (busy) $('#status-msg').replaceChildren(msg('ok', `${busy.kind === 'hotsync' ? 'Syncing with J-Pilot' : 'Reading the Mac side'} for ${busy.seconds}s…`));
+    else if (lr && !lr.ok) $('#status-msg').replaceChildren(msg('bad', `The last Mac read failed: ${lr.error}`));
+    else $('#status-msg').replaceChildren();
+    const log = $('#log');
+    const atBottom = log.scrollTop + log.clientHeight >= log.scrollHeight - 8;
+    if (s.log.length) {
+      log.replaceChildren(...s.log.map((l) => h('div', { class: l.level }, `${new Date(l.at).toLocaleTimeString()}  ${l.text}`)));
+      if (atBottom) log.scrollTop = log.scrollHeight;
+    }
+  } catch (err) {
+    $('#hdot').className = 'dot bad';
+    $('#hstate').className = 'badge bad';
+    $('#hstate').textContent = 'Not connected';
+    $('#fatal').replaceChildren(msg('bad', err.message));
+  }
+}
+async function act(btn, fn) {
+  btn.disabled = true;
+  try { await fn(); } catch (err) { $('#status-msg').replaceChildren(msg('bad', err.message)); } finally { btn.disabled = false; loadStatus(); }
+}
+$('#b-pause').addEventListener('click', (e) => act(e.target, () => api('POST', lastStatus?.paused ? '/api/resume' : '/api/pause')));
+$('#b-off').addEventListener('click', (e) => act(e.target, async () => {
+  const turningOff = !lastStatus?.off;
+  e.target.textContent = turningOff ? 'Turning off…' : 'Turning on…'; // can take a moment if a sync is running
+  await api('POST', turningOff ? '/api/off' : '/api/on');
+}));
+$('#b-restage').addEventListener('click', (e) => act(e.target, async () => {
+  e.target.textContent = 'Reading…';
+  try { const r = await api('POST', '/api/restage'); $('#status-msg').replaceChildren(msg('ok', `Mac side re-read. ${r.pending} change(s) waiting for the next Sync with Mac.`)); }
+  finally { e.target.textContent = 'Re-read Mac now'; }
+}));
+
+// ---------- config editing (targets + general) ----------
+const DEFAULT_SOURCE = { calendar: 'DatebookDB', contacts: 'AddressDB', reminders: 'ToDoDB' };
+const KIND_NAME = { calendar: 'Calendar', contacts: 'Contacts', reminders: 'Reminders' };
+const DIRECTIONS = {
+  'two-way': 'Two-way',
+  'mac-to-palm': 'Mac → Clie only (read-only feed)',
+  'palm-to-mac': 'Clie → Mac only',
+};
+let saved = null;   // config as last loaded/saved (JSON text)
+let draft = null;   // config being edited
+let info = { palm: {}, platform: '' };
+const open = new Set(); // expanded target indexes
+const lookups = {};     // cache: key -> Promise<list>
+
+const dirty = () => saved !== null && JSON.stringify(draft) !== saved;
+function changed() {
+  $('#savebar').hidden = !dirty();
+  $('#save-msg').replaceChildren();
+  renderWarnings();
+}
+
+async function loadConfig() {
+  const r = await api('GET', '/api/config');
+  info = { palm: r.palm, platform: r.platform };
+  draft = r.config;
+  draft.targets ??= [];
+  draft.palm ??= {};
+  saved = JSON.stringify(draft);
+  renderTargets();
+  renderGeneral();
+  changed();
+}
+
+$('#b-discard').addEventListener('click', () => {
+  draft = JSON.parse(saved);
+  open.clear();
+  calConfirm = null;
+  renderTargets();
+  renderGeneral();
+  changed();
+});
+$('#b-save').addEventListener('click', async (e) => {
+  const problem = validate();
+  if (problem) return $('#save-msg').replaceChildren(msg('bad', problem));
+  e.target.disabled = true;
+  e.target.textContent = 'Saving…';
+  const slow = setTimeout(() => (e.target.textContent = 'Waiting for the Mac read to finish…'), 1500);
+  try {
+    // Calendars that were on the Clie before and aren't now: say their events come off it.
+    const before = (JSON.parse(saved).targets ?? []).filter((t) => isDateBook(t) && isOn(t) && !ownsEvents(t));
+    const r = await api('PUT', '/api/config', { config: draft });
+    const dropped = before.filter((b) => !draft.targets.some((t) => t.id === b.id && isOn(t) && isDateBook(t))).map((t) => t.calendarName);
+    saved = JSON.stringify(draft);
+    $('#savebar').hidden = true;
+    const restart = r.restartNeeded?.length ? ` Restart the daemon for ${r.restartNeeded.join(', ')} to take effect.` : '';
+    const off = dropped.length ? ` At the next HotSync, the events of ${dropped.map((n) => `"${n}"`).join(', ')} come off the Clie.` : '';
+    flash(`Saved and in effect. The Mac side is being re-read; the Status tab shows what the next Sync with Mac will bring in.${off}${restart}`, restart ? 'warn' : 'ok');
+    loadStatus();
+  } catch (err) {
+    $('#save-msg').replaceChildren(msg('bad', `Not saved: ${err.message}`));
+  } finally {
+    clearTimeout(slow);
+    e.target.disabled = false;
+    e.target.textContent = 'Save';
+  }
+});
+function flash(text, kind = 'ok') {
+  const el = msg(kind, text);
+  const where = document.querySelector('main > section:not([hidden])');
+  where.prepend(el);
+  setTimeout(() => el.remove(), 9000);
+}
+
+function validate() {
+  const ids = new Set();
+  for (const t of draft.targets) {
+    if (!t.id) return 'Every target needs a name.';
+    if (ids.has(t.id)) return `Two targets are named "${t.id}".`;
+    ids.add(t.id);
+    if (t.kind === 'calendar' && !t.calendarName) return `"${t.id}": choose a calendar.`;
+    if (t.kind === 'reminders' && !t.listName) return `"${t.id}": choose a Reminders list.`;
+  }
+  return null;
+}
+
+function renderWarnings() {
+  const out = [];
+  const twoWay = {};
+  for (const t of draft?.targets ?? []) {
+    if (t.enabled === false || (t.direction ?? 'palm-to-mac') === 'mac-to-palm') continue;
+    if ((t.direction ?? 'palm-to-mac') === 'two-way') (twoWay[t.source] ??= []).push(t.id);
+  }
+  for (const [src, ids] of Object.entries(twoWay)) {
+    if (ids.length > 1) out.push(msg('warn', `${ids.join(' and ')} are both two-way on ${src}. The Clie has a single ${src === 'DatebookDB' ? 'Date Book' : 'database'} for them, so each would receive the other's items. Make the extra ones "Mac → Clie only".`));
+  }
+  $('#target-warnings').replaceChildren(...out);
+}
+
+// Small field helpers. `obj` is the object being edited; empty values remove the key.
+function setKey(obj, key, value, after) {
+  if (value === '' || value === undefined || value === null) delete obj[key];
+  else obj[key] = value;
+  after?.();
+  changed();
+}
+function textField(label, obj, key, { placeholder = '', help, type = 'text', onchange } = {}) {
+  const input = h('input', { type, value: obj[key] ?? '', placeholder, oninput: (e) => {
+    let v = e.target.value;
+    if (type === 'number') v = v === '' ? '' : Number(v);
+    setKey(obj, key, v);
+    onchange?.();
+  } });
+  return h('label', { class: 'f' }, label, input, help ? h('span', { class: 'help' }, help) : null);
+}
+function selectField(label, obj, key, options, { help, def, onchange } = {}) {
+  const cur = obj[key] ?? def ?? '';
+  const sel = h('select', { onchange: (e) => { setKey(obj, key, e.target.value === (def ?? '') && def !== undefined ? undefined : e.target.value); onchange?.(); } },
+    options.map(([v, text]) => h('option', { value: v, selected: v === cur }, text)));
+  return h('label', { class: 'f' }, label, sel, help ? h('span', { class: 'help' }, help) : null);
+}
+function checkField(label, obj, key, def, help, after) {
+  const input = h('input', { type: 'checkbox', checked: obj[key] ?? def, onchange: (e) => setKey(obj, key, e.target.checked === def ? undefined : e.target.checked, after) });
+  return h('label', { class: 'c' }, input, h('span', {}, label, help ? h('div', { class: 'small muted' }, help) : null));
+}
+function listField(label, obj, key, help, after) {
+  const input = h('input', { type: 'text', value: (obj[key] ?? []).join(', '), placeholder: 'All', oninput: (e) => {
+    const v = e.target.value.split(',').map((s) => s.trim()).filter(Boolean);
+    setKey(obj, key, v.length ? v : undefined, after);
+  } });
+  return h('label', { class: 'f' }, label, input, help ? h('span', { class: 'help' }, help) : null);
+}
+
+// A picker filled from the Mac (calendars, address books, Reminders lists), with "Other…" for free text.
+function pickerField(label, obj, key, lookupKey, url, pick, { emptyLabel, help, onchange } = {}) {
+  const wrap = h('label', { class: 'f' }, label);
+  const sel = h('select', {}, h('option', {}, 'Loading…'));
+  const other = h('input', { type: 'text', placeholder: 'Name', value: obj[key] ?? '', hidden: true, oninput: (e) => { setKey(obj, key, e.target.value.trim()); onchange?.(); } });
+  const note = h('span', { class: 'help' }, help ?? '');
+  wrap.append(sel, other, note);
+  lookups[lookupKey] ??= api('GET', url).then(pick);
+  lookups[lookupKey].then((names) => {
+    const cur = obj[key] ?? '';
+    const opts = [];
+    if (emptyLabel) opts.push(['', emptyLabel]);
+    else if (!cur) opts.push(['', 'Choose…']);
+    for (const n of names) opts.push([n, n]);
+    if (cur && !names.includes(cur)) opts.push([cur, `${cur} (not found on the Mac)`]);
+    opts.push(['\u0000other', 'Other…']);
+    sel.replaceChildren(...opts.map(([v, t]) => h('option', { value: v, selected: v === cur }, t)));
+  }).catch((err) => {
+    lookups[lookupKey] = undefined; // try again next time
+    sel.hidden = true;
+    other.hidden = false;
+    note.textContent = `Couldn't list them from the Mac (${err.message}). Type the name instead.`;
+    note.style.color = 'var(--warn)';
+  });
+  sel.addEventListener('change', () => {
+    const v = sel.value;
+    if (v === '\u0000other') { other.hidden = false; other.value = ''; other.focus(); setKey(obj, key, undefined); }
+    else { other.hidden = true; setKey(obj, key, v); }
+    onchange?.();
+  });
+  return wrap;
+}
+
+const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+function uniqueId(base) {
+  const ids = new Set(draft.targets.map((t) => t.id));
+  let id = base || 'target';
+  for (let n = 2; ids.has(id); n++) id = `${base}-${n}`;
+  return id;
+}
+const savedIds = () => new Set((JSON.parse(saved || '{}').targets ?? []).map((t) => t.id));
+
+$('#b-add').addEventListener('click', () => {
+  const kind = $('#new-kind').value;
+  const t = { id: uniqueId(`new-${kind}`), kind, direction: 'two-way', source: DEFAULT_SOURCE[kind] };
+  draft.targets.push(t);
+  open.add(draft.targets.length - 1);
+  renderTargets();
+  changed();
+});
+
+// ---------- calendars: one checklist for the Clie's Date Book ----------
+// Every ticked calendar is a target on DatebookDB. The Clie has one Date Book, so
+// one of them (the radio) is its own: two-way, where events made on the Clie go.
+// The rest are Mac -> Clie feeds. Unticking keeps the target, switched off, so
+// its options survive; the next HotSync takes its events off the Clie.
+const isDateBook = (t) => t.kind === 'calendar' && (t.source ?? 'DatebookDB') === 'DatebookDB';
+const ownsEvents = (t) => (t.direction ?? 'palm-to-mac') !== 'mac-to-palm';
+const isOn = (t) => t && t.enabled !== false;
+let calOpen = new Set();   // calendar names with options shown
+let calConfirm = null;     // { key, text, run } pending confirmation
+
+function renderCalendars() {
+  const panel = $('#calendars');
+  const own = draft.targets.find((t) => isDateBook(t) && isOn(t) && ownsEvents(t));
+  panel.replaceChildren(
+    h('h2', {}, 'Calendars on the Clie'),
+    h('p', { class: 'muted small', style: 'margin-top:-6px' },
+      'Tick the calendars to copy to the Clie\'s Date Book. The Clie has one Date Book, so one calendar is its own (◉): events you make or change on the Clie go there. The others are read-only on the Clie; edit them on the Mac. Unticking a calendar takes its events off the Clie at the next HotSync. They stay on the Mac.'),
+  );
+  if (!own) panel.append(msg('warn', 'No calendar is the Clie\'s own, so events you make on the Clie stay on the Clie. Pick one with ◉.'));
+  {
+    const box = h('div');
+    panel.append(h('div', { class: 'calhead' }, h('span', { style: 'width:16px', title: 'The Clie\'s own calendar' }, 'Own'), h('span', { style: 'width:16px' }, 'On'), h('span', {}, 'Calendar')), box);
+    const configured = draft.targets.filter(isDateBook).map((t) => t.calendarName);
+    // `cals` is [{ name, subscribed }] from the Mac.
+    const draw = (cals, problem) => {
+      const names = cals.map((c) => c.name);
+      const subscribed = new Set(cals.filter((c) => c.subscribed).map((c) => c.name));
+      const all = [...new Set([...names, ...configured])];
+      box.replaceChildren(...all.map((name) => calRow(name, names.includes(name) || !!problem, subscribed.has(name))));
+      if (problem) box.append(problem);
+    };
+    const key = 'cal';
+    draw([], h('div', { class: 'muted small', style: 'padding:8px 2px' }, 'Loading calendars from the Mac…'));
+    lookups[key] ??= api('GET', '/api/lookup/calendars').then((r) => r.calendars);
+    lookups[key].then((cals) => draw(cals)).catch((err) => {
+      lookups[key] = undefined; // try again next time
+      draw([], addByName(`Couldn't list the calendars on the Mac (${err.message}). You can still add one by name.`));
+    });
+  }
+}
+
+function addByName(why) {
+  const input = h('input', { type: 'text', placeholder: 'Calendar name', style: 'max-width:240px' });
+  const add = () => {
+    const name = input.value.trim();
+    if (!name) return;
+    setOn(name, true);
+  };
+  return h('div', { style: 'padding:8px 2px' },
+    h('div', { class: 'small', style: 'color:var(--warn);margin-bottom:6px' }, why),
+    h('div', { class: 'row' }, input, h('button', { class: 'btn', onclick: add }, 'Add')));
+}
+
+const findCal = (name) => draft.targets.find((t) => isDateBook(t) && t.calendarName === name);
+
+/** Tick or untick a calendar. A new one starts as a read-only feed. */
+function setOn(name, on) {
+  let t = findCal(name);
+  if (on && !t) {
+    t = { id: uniqueId(`calendar-${slug(name)}`), kind: 'calendar', direction: 'mac-to-palm', source: 'DatebookDB', calendarName: name };
+    draft.targets.push(t);
+  } else if (t) {
+    if (on) delete t.enabled;
+    else t.enabled = false;
+  }
+  calConfirm = null;
+  renderTargets();
+  changed();
+}
+
+/** Make a calendar the Clie's own (two-way); the previous one becomes a feed. */
+function makeOwn(name) {
+  for (const t of draft.targets) if (isDateBook(t) && isOn(t) && ownsEvents(t)) t.direction = 'mac-to-palm';
+  setOn(name, true);
+  findCal(name).direction = 'two-way';
+  calConfirm = null;
+  renderTargets();
+  changed();
+}
+
+// A subscribed calendar is a feed someone else publishes: it can only be copied to the Clie.
+function calRow(name, foundOnMac, subscribed) {
+  const key = name;
+  const t = findCal(name);
+  const on = isOn(t);
+  const own = on && ownsEvents(t);
+  const current = draft.targets.find((x) => isDateBook(x) && isOn(x) && ownsEvents(x));
+  const ask = (text, run) => { calConfirm = { key, text, run }; renderCalendars(); };
+
+  const radio = h('input', { type: 'radio', name: 'own-calendar', checked: own, disabled: subscribed && !own,
+    title: subscribed ? 'A subscribed calendar can only be copied to the Clie' : 'Make this the Clie\'s own calendar', 'aria-label': `Make ${name} the Clie's own calendar`, onchange: () => {
+    radio.checked = false; // stays as it was until confirmed
+    const was = current ? `"${current.calendarName}" becomes read-only on the Clie; its events stay there as copies.` : '';
+    ask(`Make "${name}" the Clie's own calendar? From the next HotSync, events you make or change on the Clie go to "${name}", and its events become editable on the Clie. ${was}`, () => makeOwn(name));
+  } });
+  const box = h('input', { type: 'checkbox', checked: on, 'aria-label': `Copy ${name} to the Clie`, onchange: () => {
+    if (!box.checked && own) {
+      box.checked = true;
+      return ask(`Stop syncing "${name}"? It is the Clie's own calendar. Its events come off the Clie at the next HotSync (they stay on the Mac), and until you pick another calendar with ◉, events you make on the Clie stay only on the Clie.`, () => setOn(name, false));
+    }
+    setOn(name, box.checked);
+  } });
+  const note = [subscribed ? 'Subscribed' : '', !on ? '' : own ? 'Two-way · events made on the Clie go here' : 'Read-only on the Clie'].filter(Boolean).join(' · ');
+  const row = h('div', { class: `cal${on ? '' : ' off'}` },
+    h('div', { class: 'line' }, radio, box,
+      h('div', {}, h('div', { class: 'name' }, name, foundOnMac ? '' : h('span', { class: 'small', style: 'color:var(--warn)' }, '  not found on the Mac')), note ? h('div', { class: 'small muted' }, note) : null),
+      h('div', { class: 'spacer' }),
+      t ? h('button', { class: 'linkbtn', onclick: () => { calOpen.has(key) ? calOpen.delete(key) : calOpen.add(key); renderCalendars(); } }, calOpen.has(key) ? 'Hide options' : 'Options') : null));
+  if (calConfirm?.key === key) {
+    row.append(h('div', { class: 'msg warn confirm' }, h('div', {}, calConfirm.text),
+      h('div', { class: 'row', style: 'margin-top:8px' },
+        h('button', { class: 'btn primary', onclick: calConfirm.run }, 'Yes'),
+        h('button', { class: 'btn', onclick: () => { calConfirm = null; renderCalendars(); } }, 'Cancel'))));
+  }
+  if (t && calOpen.has(key)) row.append(calOptions(t, own));
+  return row;
+}
+
+function calOptions(t, own) {
+  const filter = t.filter ?? {};
+  const keepFilter = () => (Object.keys(filter).length ? (t.filter = filter) : delete t.filter);
+  const fields = h('div', { class: 'fields' });
+  if (own) {
+    fields.append(selectField('When both sides changed the same event', t, 'conflict', [['duplicate', 'Keep both (like Palm Desktop)'], ['palm', 'The Clie wins'], ['mac', 'The Mac wins']], { def: 'duplicate' }));
+  }
+  fields.append(
+    listField('Only these Palm categories', filter, 'categories', 'Comma-separated. Empty means all.', keepFilter),
+    listField('Skip these Palm categories', filter, 'excludeCategories', 'Comma-separated.', keepFilter));
+  const checks = h('div', { class: 'fields', style: 'margin-top:12px' });
+  if (own) checks.append(checkField('Delete on the Mac when deleted on the Clie', t, 'deleteMissing', true));
+  checks.append(checkField('Include events marked Private', filter, 'includePrivate', true, null, keepFilter));
+  return h('div', { class: 'opts' }, fields, checks,
+    h('div', { class: 'small muted', style: 'margin-top:10px' }, `Sync memory: "${t.id}". Remembers what was copied; kept when unticked.`));
+}
+
+function describe(t) {
+  const where = t.kind === 'calendar' ? `calendar "${t.calendarName ?? '?'}"` : t.kind === 'contacts' ? (t.addressBookName ? `address book "${t.addressBookName}"` : 'the contacts address book') : `Reminders list "${t.listName ?? '?'}"`;
+  const arrow = { 'two-way': '⇄', 'mac-to-palm': 'Mac → Clie', 'palm-to-mac': 'Clie → Mac' }[t.direction ?? 'palm-to-mac'];
+  return `${t.source} ${arrow} ${where}`;
+}
+
+function renderTargets() {
+  renderCalendars();
+  const list = $('#targets');
+  const shown = draft.targets.map((t, i) => [t, i]).filter(([t]) => !isDateBook(t));
+  if (!shown.length) return list.replaceChildren(h('div', { class: 'panel muted' }, 'None yet. Add one above.'));
+  const known = savedIds();
+  list.replaceChildren(...shown.map(([t, i]) => {
+    const on = t.enabled !== false;
+    const toggle = h('label', { class: 'switch', title: on ? 'Enabled' : 'Disabled', onclick: (e) => e.stopPropagation() },
+      h('input', { type: 'checkbox', checked: on, 'aria-label': 'Enabled', onchange: (e) => { setKey(t, 'enabled', e.target.checked ? undefined : false); renderTargets(); } }), h('span'));
+    const sub = h('div', { class: 'small muted' }, describe(t));
+    const head = h('div', { class: 'head', onclick: () => { open.has(i) ? open.delete(i) : open.add(i); renderTargets(); } },
+      toggle,
+      h('div', {}, h('div', { class: 'title' }, t.id, ' ', h('span', { class: 'badge' }, KIND_NAME[t.kind] ?? t.kind)), sub),
+      h('div', { class: 'spacer' }),
+      h('span', { class: 'muted' }, open.has(i) ? '▾' : '▸'));
+    const card = h('div', { class: `target${on ? '' : ' off'}` }, head);
+    if (open.has(i)) card.append(targetBody(t, i, known.has(t.id), () => { sub.textContent = describe(t); }));
+    return card;
+  }));
+}
+
+function targetBody(t, i, isSaved, refresh) {
+  const body = h('div', { class: 'body' });
+  const fields = h('div', { class: 'fields' });
+  const rerender = () => { renderTargets(); };
+
+  // Name (id). Changing it on a saved target makes it look brand new to the sync.
+  const idField = textField('Name', t, 'id', {
+    help: isSaved ? 'Changing this makes the target start over: everything is copied again.' : 'Used to remember what was synced. Pick it once.',
+    onchange: refresh,
+  });
+  fields.append(idField);
+  fields.append(selectField('Direction', t, 'direction', Object.entries(DIRECTIONS), { def: 'palm-to-mac', onchange: rerender }));
+
+  if (t.kind === 'calendar') {
+    fields.append(pickerField('Calendar', t, 'calendarName', 'calnames', '/api/lookup/calendars', (r) => r.calendars.map((c) => c.name), { onchange: refresh }));
+  } else if (t.kind === 'contacts') {
+    fields.append(pickerField('Address book', t, 'addressBookName', 'ab', '/api/lookup/addressbooks', (r) => r.addressBooks.map((b) => b.name), { emptyLabel: 'All contacts (default)', onchange: refresh }));
+    fields.append(selectField('Label for addresses from the Clie', t, 'addressLabel', [['HOME', 'Home'], ['WORK', 'Work']], { def: 'HOME' }));
+    fields.append(h('div', { class: 'small muted', style: 'grid-column:1/-1' }, 'Contact notes are not copied in either direction: Apple does not let this app read Mac contact notes. A note on the Clie stays on the Clie, and a note on the Mac stays on the Mac.'));
+  } else if (t.kind === 'reminders') {
+    fields.append(pickerField('To-do list', t, 'listName', 'rem', '/api/lookup/reminderlists', (r) => r.lists, { onchange: refresh }));
+  }
+  if ((t.direction ?? 'palm-to-mac') === 'two-way') {
+    fields.append(selectField('When both sides changed the same item', t, 'conflict', [['duplicate', 'Keep both (like Palm Desktop)'], ['palm', 'The Clie wins'], ['mac', 'The Mac wins']], { def: 'duplicate' }));
+  }
+  body.append(fields);
+
+  const checks = h('div', { class: 'fields', style: 'margin-top:14px' });
+  if ((t.direction ?? 'palm-to-mac') !== 'mac-to-palm') checks.append(checkField('Delete on the Mac when deleted on the Clie', t, 'deleteMissing', t.kind !== 'contacts'));
+  if (t.kind === 'calendar') checks.append(checkField('Create the calendar if it doesn\'t exist', t, 'createIfMissing', false));
+  if (t.kind === 'reminders') checks.append(checkField('Also copy to-dos that are already done', t, 'includeCompleted', false));
+  // "filter" is only written to the file while it holds something.
+  const filter = t.filter ?? {};
+  const keepFilter = () => (Object.keys(filter).length ? (t.filter = filter) : delete t.filter);
+  checks.append(checkField('Include records marked Private', filter, 'includePrivate', true, null, keepFilter));
+  body.append(checks);
+
+  // Advanced: categories and the Palm database.
+  const adv = h('details', { style: 'margin-top:14px' }, h('summary', { class: 'muted' }, 'Advanced'));
+  const advFields = h('div', { class: 'fields', style: 'margin-top:10px' },
+    listField('Only these Palm categories', filter, 'categories', 'Comma-separated. Empty means all.', keepFilter),
+    listField('Skip these Palm categories', filter, 'excludeCategories', 'Comma-separated.', keepFilter),
+    textField('Palm database', t, 'source', { placeholder: DEFAULT_SOURCE[t.kind], help: 'Leave as is unless you use a replacement app.', onchange: refresh }));
+  adv.append(advFields);
+  body.append(adv);
+
+  // Remove, with an inline confirmation.
+  const removeRow = h('div', { class: 'row', style: 'margin-top:14px' });
+  const askRemove = () => removeRow.replaceChildren(
+    h('span', { class: 'small' }, 'Remove this target? Nothing is deleted on the Clie or the Mac.'),
+    h('button', { class: 'btn danger', onclick: () => { draft.targets.splice(i, 1); open.clear(); renderTargets(); changed(); } }, 'Remove'),
+    h('button', { class: 'btn', onclick: resetRemove }, 'Cancel'));
+  const resetRemove = () => removeRow.replaceChildren(h('div', { class: 'spacer' }), h('button', { class: 'btn danger', onclick: askRemove }, 'Remove target…'));
+  resetRemove();
+  body.append(removeRow);
+  return body;
+}
+
+// ---------- general ----------
+function renderGeneral() {
+  const p = draft.palm;
+  const d = info.palm;
+  const num = (label, key, help) => textField(label, p, key, { type: 'number', placeholder: String(d[key] ?? ''), help });
+  $('#general').replaceChildren(
+    num('J-Pilot sync time limit (minutes)', 'hotsyncTimeoutMinutes', 'If a Sync with Mac runs longer, the daemon restarts. 0 turns this off.'),
+    num('Mac read time limit (minutes)', 'macTimeoutMinutes', 'If reading the Mac stalls longer, the daemon restarts. 0 turns this off.'),
+    num('Backups to keep', 'keepBackups'),
+    textField('Text encoding on the Clie', p, 'encoding', { placeholder: d.encoding, help: 'cp1252 for English and Western European; shift_jis for a Japanese Clie.' }),
+    num('Settings page port', 'uiPort', 'Needs a daemon restart. 0 turns this page off.'),
+  );
+  $('#general').append(h('div', {}, checkField('Remove records deleted on the Clie once synced', p, 'purgeDeleted', true, 'Turn off if the Clie also HotSyncs with Palm Desktop on another computer.')));
+  $('#general').append(h('div', {}, checkField('On a first sync, replace what is on the Clie with the Mac\'s', p, 'replaceClieOnFirstSync', true, 'When J-Pilot runs the HotSync and jpilot-mac-sync remembers nothing of a database (a new setup, or after "forget"), the Clie\'s records are removed and the Mac\'s copied over, so nothing is doubled. J-Pilot\'s copy is backed up first. Turn off to add the two together instead.')));
+}
+
+// ---------- config file ----------
+async function loadRaw() {
+  const r = await api('GET', '/api/config/file');
+  $('#raw').value = r.text;
+}
+const rawMsg = (kind, text) => { $('#raw-msg').replaceChildren(msg(kind, text)); setTimeout(() => $('#raw-msg').replaceChildren(), 9000); };
+// Reloading the page's form from the file would drop unsaved form edits, so ask first.
+const okToReplaceForm = () => !dirty() || confirm('You have unsaved changes in the settings forms. Replace them with the file?');
+$('#raw-save').addEventListener('click', async (e) => {
+  let config;
+  try { config = JSON.parse($('#raw').value); } catch (err) { return rawMsg('bad', `Not valid JSON: ${err.message}`); }
+  if (!okToReplaceForm()) return;
+  e.target.disabled = true;
+  try {
+    await api('PUT', '/api/config', { config });
+    await loadConfig();
+    await loadRaw();
+    rawMsg('ok', 'Saved and in effect.');
+    loadStatus();
+  } catch (err) {
+    rawMsg('bad', `Not saved: ${err.message}`);
+  } finally { e.target.disabled = false; }
+});
+$('#raw-revert').addEventListener('click', () => loadRaw().then(() => rawMsg('ok', 'Reloaded.')).catch((err) => rawMsg('bad', err.message)));
+
+
+// ---------- debug ----------
+async function loadDebug() {
+  try {
+    const d = await api('GET', `/api/debug?level=${$('#event-level').value}`);
+    $('#dry-switch').checked = d.dryRun;
+    const box = $('#events');
+    const atBottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 8;
+    const stamp = (at) => new Date(at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    box.replaceChildren(...(d.entries.length
+      ? d.entries.map((e) => h('div', { class: e.level }, `${stamp(e.at)}  ${e.level.toUpperCase().padEnd(5)}  ${e.text}`))
+      : [h('span', { class: 'muted' }, 'No events yet.')]));
+    $('#event-count').textContent = d.total > d.entries.length ? `last ${d.entries.length} of ${d.total}` : `${d.total} events`;
+    if (atBottom) box.scrollTop = box.scrollHeight;
+    $('#debug-msg').replaceChildren();
+  } catch (err) { $('#debug-msg').replaceChildren(msg('bad', err.message)); }
+}
+$('#event-level').addEventListener('change', loadDebug);
+$('#dry-switch').addEventListener('change', async (e) => {
+  const want = e.target.checked;
+  try { await api('POST', '/api/debug/dryrun', { enabled: want }); }
+  catch (err) { e.target.checked = !want; $('#debug-msg').replaceChildren(msg('bad', err.message)); }
+  loadStatus(); loadDebug();
+});
+$('#b-export').addEventListener('click', async (e) => {
+  e.target.disabled = true;
+  try {
+    const { filename, text } = await api('GET', '/api/debug/export');
+    const a = h('a', { href: URL.createObjectURL(new Blob([text], { type: 'text/plain' })), download: filename });
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  } catch (err) { $('#debug-msg').replaceChildren(msg('bad', err.message)); } finally { e.target.disabled = false; }
+});
+$('#b-clear').addEventListener('click', async () => {
+  if (!confirm('Delete the saved event log? Download it first if you need it.')) return;
+  try { await api('POST', '/api/debug/clear'); } catch (err) { $('#debug-msg').replaceChildren(msg('bad', err.message)); }
+  loadDebug();
+});
+
+// ---------- start ----------
+window.addEventListener('beforeunload', (e) => { if (dirty()) e.preventDefault(); });
+let start = location.hash.slice(1);
+try { start ||= localStorage.getItem('jpilot-mac-sync-tab') || 'status'; } catch {}
+showTab(tabs.some((b) => b.dataset.tab === start) ? start : 'status');
+loadStatus();
+loadRaw().catch(() => {});
+loadConfig().catch((err) => $('#fatal').replaceChildren(msg('bad', `Couldn't load the config: ${err.message}`)));
+setInterval(() => { if (!document.hidden) { loadStatus(); if (!$('#tab-debug').hidden) loadDebug(); } }, 4000);
+</script>
+</body>
+</html>

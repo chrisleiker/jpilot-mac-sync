@@ -1,0 +1,51 @@
+{
+  "palm": {
+    "encoding": "cp1252",
+    "keepBackups": 30,
+    "purgeDeleted": true,
+    "replaceClieOnFirstSync": true,
+    "hotsyncTimeoutMinutes": 15,
+    "macTimeoutMinutes": 5,
+    "uiPort": 7353
+  },
+
+  "targets": [
+    {
+      "id": "palm-calendar",
+      "kind": "calendar",
+      "direction": "two-way",
+      "conflict": "duplicate",
+      "source": "DatebookDB",
+      "calendarName": "Palm",
+      "createIfMissing": true,
+      "deleteMissing": true
+    },
+    {
+      "id": "calendar-family",
+      "kind": "calendar",
+      "direction": "mac-to-palm",
+      "source": "DatebookDB",
+      "calendarName": "Family",
+      "enabled": false
+    },
+    {
+      "id": "palm-contacts",
+      "kind": "contacts",
+      "direction": "two-way",
+      "conflict": "duplicate",
+      "source": "AddressDB",
+      "deleteMissing": false,
+      "addressLabel": "HOME"
+    },
+    {
+      "id": "palm-todos",
+      "kind": "reminders",
+      "direction": "two-way",
+      "conflict": "duplicate",
+      "source": "ToDoDB",
+      "listName": "Palm",
+      "includeCompleted": false,
+      "deleteMissing": true
+    }
+  ]
+}

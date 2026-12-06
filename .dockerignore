@@ -1,0 +1,8 @@
+.git
+node_modules
+vendor/palm-sync/node_modules
+vendor/palm-sync/dist
+vendor/palm-sync/docs
+data
+*.log
+.DS_Store

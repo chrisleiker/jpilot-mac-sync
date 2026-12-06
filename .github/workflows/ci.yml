@@ -1,0 +1,40 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: macos-15   # pinned: 'latest' moves on GitHub's schedule
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+
+  # The Mac helper uses Apple's frameworks, so it can only be built on a Mac. This checks it compiles and
+  # that its status command runs. Hosted runners can't grant privacy permissions, so reads aren't exercised.
+  helper-macos:
+    runs-on: macos-15   # pinned: 'latest' moves on GitHub's schedule
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the helper
+        run: native/jpilot-mac-sync-helper/build.sh
+      - name: Status runs without any permission
+        run: |
+          echo '{"mode":"status"}' > "$RUNNER_TEMP/job.json"
+          native/bin/jpilot-mac-sync-helper "$RUNNER_TEMP/job.json"
+      - name: A read without permission fails cleanly instead of returning an empty answer
+        run: |
+          echo '{"mode":"read","kind":"calendar","name":"x"}' > "$RUNNER_TEMP/job.json"
+          if native/bin/jpilot-mac-sync-helper "$RUNNER_TEMP/job.json" > "$RUNNER_TEMP/out.json"; then echo "expected a refusal"; exit 1; fi
+          cat "$RUNNER_TEMP/out.json"
+          grep -q '"code":"access"' "$RUNNER_TEMP/out.json"

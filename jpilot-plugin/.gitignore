@@ -1,0 +1,3 @@
+libjpilot_mac_sync.so
+*.dSYM/
+test/harness

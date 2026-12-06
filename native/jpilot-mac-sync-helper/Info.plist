@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key><string>local.jpilot-mac-sync.helper</string>
+  <key>CFBundleName</key><string>jpilot-mac-sync-helper</string>
+  <key>CFBundleVersion</key><string>1</string>
+  <key>CFBundleShortVersionString</key><string>0.1</string>
+  <key>NSCalendarsFullAccessUsageDescription</key>
+  <string>jpilot-mac-sync reads your calendar so it can copy events to your Palm or Sony Clie, and writes back changes you make there.</string>
+  <key>NSRemindersFullAccessUsageDescription</key>
+  <string>jpilot-mac-sync reads your reminders so it can copy them to the To Do list on your Palm or Sony Clie, and writes back changes you make there.</string>
+  <key>NSContactsUsageDescription</key>
+  <string>jpilot-mac-sync reads your contacts so it can copy them to the Address Book on your Palm or Sony Clie, and writes back changes you make there.</string>
+</dict>
+</plist>

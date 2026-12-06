@@ -1,0 +1,27 @@
+{
+  "name": "jpilot-mac-sync",
+  "version": "1.0.0",
+  "description": "Syncs J-Pilot's Date Book, Address Book and To Do List with the Mac's Calendar, Contacts and Reminders",
+  "license": "GPL-2.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chrisleiker/jpilot-mac-sync.git"
+  },
+  "os": [
+    "darwin"
+  ],
+  "type": "module",
+  "bin": {
+    "jpilot-mac-sync": "./src/cli.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "watch": "node src/cli.js watch",
+    "test": "node --test test/debug.test.js test/platform.test.js test/ui.test.js test/apple.test.js test/apple-sink.test.js test/jpilot.test.js"
+  },
+  "dependencies": {
+    "palm-pdb": "^1.0.2"
+  }
+}
